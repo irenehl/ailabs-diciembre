@@ -2,6 +2,10 @@ const $=s=>document.querySelector(s);
 const p2=n=>String(n).padStart(2,"0");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=hm=>{let[h,m]=hm.split(":").map(Number);const ap=h>=12?t("pm"):t("am");h=h%12||12;return`${h}:${p2(m)} ${ap}`};
+// time range, or a placeholder when the event has no public time yet
+const when=e=>e.start?`${fmt(e.start)} – ${fmt(e.end)}`:(e.track==="invite"?t("timeInvite"):e.track==="mystery"?"??:??":t("timeSoon"));
+const badge=e=>e.url?t("openShort"):e.track==="invite"?t("inviteShort"):e.track==="mystery"?t("mysteryShort"):"";
+const TRACK_COLOR={builders:"#614AFC",teams:"#17784A",community:"#E5404C",invite:"#E5404C",mystery:"#16131F"};
 const dow=d=>t("days")[new Date(YEAR,MONTH,d).getDay()];
 // "jue 03.12" / "Thu 12.03"
 const dateShort=d=>LANG==="en"?`${dow(d).slice(0,3)} ${p2(MONTH+1)}.${p2(d)}`:`${dow(d).slice(0,3)} ${p2(d)}.${p2(MONTH+1)}`;
@@ -55,6 +59,7 @@ function lightsRow(n){
   return `<span class="lights"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 2 Q25 30 50 2 Q75 30 100 2" fill="none" stroke="#16131F" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>${s}</span>`;
 }
 const CAP=`<svg class="cap" viewBox="0 0 600 30" preserveAspectRatio="none"><path d="M4 16 Q4 4 18 4 H582 Q596 4 596 16 C590 22 580 26 568 22 C556 18 548 28 532 26 C516 24 510 16 494 20 C478 24 470 30 452 27 C436 24 428 16 410 19 C392 22 386 29 368 27 C350 25 344 17 326 20 C308 23 300 30 282 27 C266 24 258 17 240 20 C222 23 216 30 198 28 C180 26 172 17 154 20 C136 23 130 29 112 27 C94 25 88 18 70 21 C52 24 46 29 30 26 C16 23 8 22 4 16 Z" fill="#fff" stroke="#16131F" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+const BOW=`<svg class="bow" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 40 C 40 10, 6 4, 8 30 C 10 52, 40 50, 60 40 Z M60 40 C 80 10, 114 4, 112 30 C 110 52, 80 50, 60 40 Z" fill="#F4C542" stroke="#16131F" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 42 L40 70 M64 42 L80 70" stroke="#16131F" stroke-width="10" stroke-linecap="square"/><path d="M56 42 L40 70 M64 42 L80 70" stroke="#F4C542" stroke-width="6"/><circle cx="60" cy="40" r="9" fill="#F4C542" stroke="#16131F" stroke-width="2.4"/></svg>`;
 const DRIFT=`<svg class="drift" viewBox="0 0 600 22" preserveAspectRatio="none"><path d="M0 22 C 40 4, 90 2, 140 12 C 190 22, 240 2, 300 8 C 360 14, 400 0, 460 10 C 510 18, 560 4, 600 22 Z" fill="#FBF8F2" stroke="#16131F" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`;
 
 /* ===== Build the month ===== */
@@ -72,12 +77,13 @@ function buildMonth(){
       el=document.createElement("button");
       el.className=`ev ${ev.track}`; el.dataset.id=EVENTS.indexOf(ev);
       el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${t("viewDetails")}`);
+      const gift=ev.track==="invite", mystery=ev.track==="mystery";
       el.innerHTML=`<span class="legs"></span>${DRIFT}
-        <div class="board">${CAP}${lightsRow(13)}
+        <div class="board">${gift?`<span class="rib v" aria-hidden="true"></span><span class="rib h" aria-hidden="true"></span>${BOW}`:CAP+lightsRow(13)}${mystery?`<span class="qm" aria-hidden="true">?</span>`:""}
           <div class="row mono"><span>${dateShort(d)}</span><span>${esc(L(ev.format))}</span></div>
           <div class="big">${p2(d)}</div>
           <h3>${esc(L(ev.title))}</h3>
-          <div class="meta mono"><span>${fmt(ev.start)} – ${fmt(ev.end)}</span><span>${ev.confirmed?t("confirmedShort"):t("tbcShort")}</span><span>${t("details")}</span></div>
+          <div class="meta mono"><span>${when(ev)}</span>${badge(ev)?`<span>${badge(ev)}</span>`:""}<span>${t("details")}</span></div>
         </div>
         <span class="wd2 mono">${dow(d)}</span><span class="wk mono">${t("week")} ${wkNum}</span>`;
     } else {
@@ -152,7 +158,7 @@ function onScroll(){
     ticks.children[curDay]?.classList.remove("on"); ticks.children[best].classList.add("on"); curDay=best;
     const d=best+1, ev=EVENTS.find(e=>e.day===d);
     updateNow(d);
-    if(ev){ const c={builders:"#614AFC",teams:"#17784A",community:"#E5404C"}[ev.track]; dropGift(c); }
+    if(ev) dropGift(TRACK_COLOR[ev.track]);
   }
 }
 function goTo(d){
@@ -170,9 +176,9 @@ document.fonts?.ready.then(()=>layout(true)); layout(true);
 function renderList(){
   $("#rows").innerHTML=EVENTS.map((e,i)=>`<button class="r ${e.track}" data-id="${i}">
   <span class="d">${p2(e.day)}</span>
-  <span class="t">${esc(L(e.title))}<small>${dow(e.day)} · ${fmt(e.start)}</small></span>
-  <span class="f mono">${esc(L(e.format))}${e.confirmed?` · <b style="color:var(--pine)">${t("confirmedTag")}</b>`:""}</span>
-  <span class="h mono">${dow(e.day)} · ${fmt(e.start)}</span>
+  <span class="t">${esc(L(e.title))}<small>${dow(e.day)}${e.start?` · ${fmt(e.start)}`:""}</small></span>
+  <span class="f mono">${esc(L(e.format))}${e.url?` · <b style="color:var(--pine)">${t("openTag")}</b>`:""}</span>
+  <span class="h mono">${dow(e.day)} · ${when(e)}</span>
   <span class="ar">→</span></button>`).join("");
 }
 
@@ -184,11 +190,12 @@ function fillSheet(e){
   $("#sNum").textContent=p2(e.day);
   $("#sTitle").textContent=L(e.title);
   $("#sDate").textContent=dateLong(e.day);
-  $("#sTime").textContent=`${fmt(e.start)} – ${fmt(e.end)}`;
+  $("#sTime").textContent=when(e);
   $("#sPlace").textContent=L(e.place);
   $("#sFor").textContent=t("audience")[e.track];
-  $("#sStatus").textContent=e.confirmed?t("sheetConfirmed"):t("sheetTbc");
-  $("#sStatus").style.color=e.confirmed?"var(--pine)":"";
+  $("#sStatus").textContent=e.url?t("sheetOpen"):e.track==="invite"?t("sheetInvite"):e.track==="mystery"?t("sheetMystery"):"";
+  $("#sStatus").style.color=e.url?"var(--pine)":e.track==="invite"?"var(--red)":"";
+  $("#sLuma").style.display=e.track==="invite"?"none":"";
   $("#sLuma").href=e.url||"https://luma.com/user/wmoralesdev";
   $("#sLuma").textContent=e.url?t("registerLuma"):t("viewLuma");
   $("#sDesc").textContent=L(e.desc);
@@ -202,10 +209,11 @@ function closeSheet(){sheet.classList.remove("open");document.body.style.overflo
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-id]");if(t)openSheet(+t.dataset.id);});
 $("#sClose").onclick=closeSheet;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))closeSheet();});
-$("#sIcs").onclick=()=>{ if(!cur) return; const e=cur, st=t=>`${YEAR}${p2(MONTH+1)}${p2(e.day)}T${t.replace(":","")}00`;
+$("#sIcs").onclick=()=>{ if(!cur) return; const e=cur, ymd=d=>`${YEAR}${p2(MONTH+1)}${p2(d)}`, st=t=>`${ymd(e.day)}T${t.replace(":","")}00`;
+  const span=e.start?[`DTSTART;TZID=America/El_Salvador:${st(e.start)}`,`DTEND;TZID=America/El_Salvador:${st(e.end)}`]:[`DTSTART;VALUE=DATE:${ymd(e.day)}`,`DTEND;VALUE=DATE:${ymd(e.day+1)}`];
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ai Labs//December//"+LANG.toUpperCase(),"BEGIN:VEVENT",`UID:ailabs-dec-${e.day}-${YEAR}@ailabs.sv`,
-    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,`DTSTART;TZID=America/El_Salvador:${st(e.start)}`,`DTEND;TZID=America/El_Salvador:${st(e.end)}`,
-    `SUMMARY:${L(e.title)}${e.confirmed?"":t("icsTentative")}`,`DESCRIPTION:${L(e.desc)}${e.confirmed?"":t("icsTbc")} ${e.url||"https://www.ailabs.sv/events"}`,`LOCATION:${L(e.place)}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,...span,
+    `SUMMARY:${L(e.title)}`,`DESCRIPTION:${L(e.desc)} ${e.url||"https://www.ailabs.sv/events"}`,`LOCATION:${L(e.place)}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=`ailabs-dec-${e.day}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 
 /* ===== Dotted title with twinkling lights ===== */

@@ -6,6 +6,7 @@
   --violet:#614AFC;
   --red:#E5404C;
   --pine:#17784A;
+  --gold:#F4C542;
   --mono:"DM Mono",ui-monospace,monospace;
   --sans:"DM Sans",system-ui,sans-serif;
   --display:"Plus Jakarta Sans",system-ui,sans-serif;
@@ -139,7 +140,19 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .ev:focus-visible{outline:none}
 .ev:focus-visible .board{outline:3px solid var(--ink);outline-offset:6px}
 .ev .legs{position:absolute;bottom:22vh;height:6vh;left:18%;right:18%;border-left:3px solid var(--ink);border-right:3px solid var(--ink)}
-.ev.builders{--c:var(--violet)} .ev.teams{--c:var(--pine)} .ev.community{--c:var(--red)}
+.ev.builders{--c:var(--violet)} .ev.teams{--c:var(--pine)} .ev.community{--c:var(--red)} .ev.invite{--c:var(--red)} .ev.mystery{--c:var(--ink)}
+/* invite-only: a wrapped gift with a gold ribbon and bow */
+.ev.invite .rib{position:absolute;background:var(--gold);border:1.5px solid var(--ink);pointer-events:none}
+.ev.invite .rib.v{top:-1.5px;bottom:-1.5px;right:20%;width:30px;border-top:0;border-bottom:0}
+.ev.invite .rib.h{left:-1.5px;right:-1.5px;top:24%;height:30px;border-left:0;border-right:0}
+.ev.invite .row span,.ev.invite .meta span{background:var(--c);padding:2px 6px;margin:-2px -6px}
+.ev.invite .bow{position:absolute;top:-48px;right:calc(20% + 15px);width:120px;height:70px;transform:translateX(50%);z-index:3;transform-origin:50% 60%;animation:wiggle 3.2s ease-in-out infinite}
+@keyframes wiggle{0%,86%,100%{transform:translateX(50%) rotate(0)}90%{transform:translateX(50%) rotate(-6deg)}95%{transform:translateX(50%) rotate(5deg)}}
+.ev.invite .row{margin-top:6px}
+/* mystery: dark board with a giant question mark */
+.ev.mystery .qm{position:absolute;right:4%;top:6%;font:800 clamp(180px,38vh,360px)/.8 var(--display);color:var(--gold);opacity:.9;pointer-events:none;transform:rotate(8deg);animation:qbob 4s ease-in-out infinite}
+@keyframes qbob{50%{transform:rotate(-4deg) translateY(-6px)}}
+.ev.mystery h3{letter-spacing:.08em}
 .ev .row{display:flex;justify-content:space-between;gap:12px;position:relative}
 .ev .big{position:relative;font:800 clamp(80px,17vh,190px)/.78 var(--display);letter-spacing:-.07em;margin:auto 0 0 -.04em}
 .ev h3{position:relative;font:700 clamp(22px,2.6vw,34px)/1.05 var(--display);letter-spacing:-.035em;margin:16px 0 12px;max-width:16ch}
@@ -154,7 +167,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .ticks button.e{height:20px;opacity:.85;background:var(--c)}
 .ticks button.on{opacity:1;height:26px;background:var(--ink)}
 .ticks button.e.on{background:var(--c)}
-.ticks button.builders{--c:var(--violet)}.ticks button.teams{--c:var(--pine)}.ticks button.community{--c:var(--red)}
+.ticks button.builders{--c:var(--violet)}.ticks button.teams{--c:var(--pine)}.ticks button.community,.ticks button.invite{--c:var(--red)}.ticks button.mystery{--c:var(--gold)}
 
 /* ---------- event list ---------- */
 .index{padding:16vh 24px 12vh;position:relative}
@@ -165,7 +178,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .r::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:-1}
 .r:hover::before,.r:focus-visible::before{transform:scaleY(1)}
 .r:hover,.r:focus-visible{color:var(--paper);outline:none}
-.r.builders{--c:var(--violet)}.r.teams{--c:var(--pine)}.r.community{--c:var(--red)}
+.r.builders{--c:var(--violet)}.r.teams{--c:var(--pine)}.r.community,.r.invite{--c:var(--red)}.r.mystery{--c:var(--ink)}
 .r .d{font:800 44px/.9 var(--display);letter-spacing:-.05em}
 .r .t{font:700 clamp(19px,2vw,26px)/1.15 var(--display);letter-spacing:-.025em}
 .r .ar{font-size:22px;justify-self:end}
@@ -199,8 +212,9 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
 .sheet .acts{display:flex;gap:28px;flex-wrap:wrap;margin-top:auto}
 .sheet .close{position:absolute;top:calc(var(--head) + 16px);right:24px;z-index:2;display:flex;gap:8px;align-items:center}
 .sheet .close:hover{text-decoration:underline}
-.sheet .warn{color:var(--red)}
-.sheet.builders{--c:var(--violet)}.sheet.teams{--c:var(--pine)}.sheet.community{--c:var(--red)}
+.sheet .status:empty{display:none}
+.sheet.builders{--c:var(--violet)}.sheet.teams{--c:var(--pine)}.sheet.community,.sheet.invite{--c:var(--red)}.sheet.mystery{--c:var(--ink)}
+.sheet.invite .l{background:linear-gradient(90deg,transparent 70%,var(--ink) 70% calc(70% + 2px),var(--gold) calc(70% + 2px) calc(70% + 44px),var(--ink) calc(70% + 44px) calc(70% + 46px),transparent 0),linear-gradient(180deg,transparent 38%,var(--ink) 38% calc(38% + 2px),var(--gold) calc(38% + 2px) calc(38% + 44px),var(--ink) calc(38% + 44px) calc(38% + 46px),transparent 0),var(--c)}
 
 @media (max-width:760px){
   :root{--head:52px}

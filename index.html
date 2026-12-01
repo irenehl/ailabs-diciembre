@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diciembre en Ai Labs</title>
-<meta name="description" content="Recorré diciembre con Ai Labs: talleres, cafés, un hackathon y la posada de fin de año en San Salvador.">
+<meta name="description" content="Recorré diciembre con Ai Labs: cafés, labs, coworks, build nights y alguna sorpresa en San Salvador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
   <nav class="right mono">
     <button class="music" id="musicBtn" aria-pressed="false" aria-label="Activar música navideña"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicLbl">Música</span></button>
     <div class="lang" id="langSwitch" role="group" data-i18n-aria="langAria" aria-label="Idioma"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
-    <a class="hide-s" href="#events-list" data-i18n="navList">Los seis</a>
+    <a class="hide-s" href="#events-list" data-i18n="navList">Eventos</a>
     <a class="hide-s" href="https://luma.com/user/wmoralesdev" target="_blank" rel="noopener">Luma ↗</a>
   </nav>
 </header>
@@ -37,8 +37,7 @@
       <span><span data-i18n="metaCountdown">Navidad en</span><br><b id="cd">—</b></span>
     </div>
     <div class="intro-copy">
-      <p data-i18n="intro">Seis encuentros para cerrar el año construyendo con IA: un café, un lab, el Supabase Builder Day, un hackathon, una masterclass y la ElevenCreative Build Night.</p>
-      <p class="fine" data-i18n="introFine">* Dos ya están confirmados. El resto, en confirmación.</p>
+      <p data-i18n="intro">Encuentros para cerrar el año construyendo con IA: cafés, labs, un cowork, el Supabase Builder Day, la ElevenCreative Build Night y un par de regalos que todavía no abrimos.</p>
       <h1 class="title" data-i18n-aria="titleWord" aria-label="Diciembre"><svg id="dotTitle" aria-hidden="true"></svg></h1>
     </div>
     <div class="intro-foot mono">
@@ -123,7 +122,7 @@
 
   <!-- EVENT LIST -->
   <section class="index" id="events-list">
-    <h2 data-i18n-html="listTitle">Los seis de <em>diciembre</em></h2>
+    <h2 data-i18n-html="listTitle">Todo <em>diciembre</em></h2>
     <div class="rows" id="rows"></div>
     <div class="legend mono">
       <span style="--c:var(--violet)" data-i18n="legendBuilders">Builders</span>
@@ -133,7 +132,7 @@
   </section>
 
   <section class="notice">
-    <p data-i18n="notice">El Builder Day y la Build Night ya tienen registro abierto. El resto lo estamos amarrando: unite a la comunidad y te avisamos primero.</p>
+    <p data-i18n="notice">El ??? Cowork, el Builder Day y la Build Night ya tienen registro abierto. Unite a la comunidad y te avisamos primero de lo que viene.</p>
     <div class="act">
       <a class="link" href="https://www.ailabs.sv/events" target="_blank" rel="noopener" data-i18n="joinCommunity">Unirme a la comunidad →</a>
       <a class="link" href="https://luma.com/user/wmoralesdev" target="_blank" rel="noopener" data-i18n="followLuma">Seguir en Luma →</a>
@@ -159,7 +158,7 @@
     <div class="big" id="sNum"></div>
   </div>
   <div class="rgt">
-    <span class="mono warn" id="sStatus">* Fecha por confirmar</span>
+    <span class="mono status" id="sStatus"></span>
     <h3 id="sTitle"></h3>
     <dl class="mono">
       <dt data-i18n="lblDate">Fecha</dt><dd id="sDate"></dd>

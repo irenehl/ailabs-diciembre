@@ -1,42 +1,48 @@
-# Diciembre en Ai Labs
+# December at Ai Labs
 
-Calendario navideño de los talleres y eventos de IA de [Ai Labs](https://www.ailabs.sv/) en San Salvador, diciembre 2026.
+A Christmas calendar for [Ai Labs](https://www.ailabs.sv/) AI workshops and events in San Salvador, December 2026. The page is bilingual (Spanish and English) with a switcher in the top bar.
 
-Es una página estática: no necesita instalar nada ni compilar.
+It's a static page: nothing to install or build.
 
-## Verla en tu compu
+## Run it locally
 
-Abrí `index.html` en el navegador, o levantá un servidor local:
+Open `index.html` in a browser, or start a local server:
 
 ```bash
 npx serve .
 ```
 
-## Editar los eventos
+## Edit the events
 
-Todo está en [`events.js`](events.js). Cada evento tiene:
+Everything lives in [`events.js`](events.js). Each event has:
 
-| Campo | Qué es |
+| Field | What it is |
 |---|---|
-| `day` | Día de diciembre (1–31) |
-| `start`, `end` | Hora en formato 24 h, por ejemplo `"18:30"` |
-| `track` | `builders`, `equipos` o `comunidad` (define el color) |
-| `format` | Tipo de evento: Lab, Hackathon, Build Night… |
-| `title`, `place`, `desc` | Título, lugar y descripción |
-| `confirmed` | `true` cuando la fecha ya es oficial. Quita el "por confirmar" |
-| `url` | Enlace de Luma. El botón de la ficha lleva ahí |
+| `day` | Day of December (1–31) |
+| `start`, `end` | 24-hour time, e.g. `"18:30"` |
+| `track` | `builders`, `teams` or `community` (sets the color) |
+| `format`, `title`, `place`, `desc` | Text fields, each as `{ es: "…", en: "…" }` |
+| `confirmed` | `true` once the date is official. Removes the "date TBC" label |
+| `url` | Luma link. The event sheet button points here |
 
-## Archivos
+## Edit the interface text
 
-- `index.html`: estructura de la página
-- `styles.css`: estilos
-- `events.js`: datos de los eventos
-- `main.js`: recorrido de Santa, árbol de puntos, nieve, ficha de evento, descarga `.ics` y música
+All UI copy is in [`i18n.js`](i18n.js), with one block for `es` and one for `en`. Static HTML elements point to those keys with `data-i18n`, `data-i18n-html` or `data-i18n-aria`.
 
-## Música
+The language is picked from the visitor's saved choice, then the browser language, and defaults to Spanish.
 
-Jingle Bells (dominio público), generada en el navegador con Web Audio. Los navegadores no permiten sonido hasta que la persona interactúa, así que arranca con el primer clic, toque o tecla.
+## Files
 
-## Publicar
+- `index.html`: page structure
+- `styles.css`: styles
+- `i18n.js`: Spanish and English interface text
+- `events.js`: event data
+- `main.js`: Santa's journey, dotted tree and title, snow, event sheet, `.ics` download, language switch and music
 
-Al ser estática, funciona en Vercel, Netlify o GitHub Pages sin configuración.
+## Music
+
+Jingle Bells (public domain), synthesized in the browser with Web Audio. Browsers block sound until the visitor interacts, so it starts on the first click, tap or key press.
+
+## Deploy
+
+Since it's static, it works on Vercel, Netlify or GitHub Pages with no configuration.

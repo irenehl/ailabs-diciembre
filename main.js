@@ -1,16 +1,21 @@
 const $=s=>document.querySelector(s);
-const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const p2=n=>String(n).padStart(2,"0");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=t=>{let[h,m]=t.split(":").map(Number);const ap=h>=12?"p. m.":"a. m.";h=h%12||12;return`${h}:${p2(m)} ${ap}`};
-const dow=d=>DIAS[new Date(YEAR,MONTH,d).getDay()];
+const fmt=hm=>{let[h,m]=hm.split(":").map(Number);const ap=h>=12?t("pm"):t("am");h=h%12||12;return`${h}:${p2(m)} ${ap}`};
+const dow=d=>t("days")[new Date(YEAR,MONTH,d).getDay()];
+// "jue 03.12" / "Thu 12.03"
+const dateShort=d=>LANG==="en"?`${dow(d).slice(0,3)} ${p2(MONTH+1)}.${p2(d)}`:`${dow(d).slice(0,3)} ${p2(d)}.${p2(MONTH+1)}`;
+// "jueves 10 de diciembre" / "Thursday, December 10"
+const dateLong=d=>LANG==="en"?`${dow(d)}, ${t("monthLong")} ${d}`:`${dow(d)} ${d} de ${t("monthLong")}`;
+// "03 dic" / "Dec 03"
+const dayMonth=(d,pad=true)=>{const n=pad?p2(d):d;return LANG==="en"?`${t("monthShort")} ${n}`:`${n} ${t("monthShort")}`;};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let seed=21; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
 
-/* ===== Cuenta regresiva ===== */
-(()=>{const d=Math.ceil((new Date(YEAR,11,25)-new Date())/864e5);$("#cd").textContent=d>0?`${d} días`:"¡hoy!";})();
+/* ===== Countdown to Christmas ===== */
+function renderCountdown(){const d=Math.ceil((new Date(YEAR,11,25)-new Date())/864e5);$("#cd").textContent=d>0?t("days_n")(d):t("today");}
 
-/* ===== Pino de puntos (svg) ===== */
+/* ===== Dotted pine tree (svg) ===== */
 function pine(h,color,ornaments){
   const rows=Math.round(h/9), w=h*.62; let s="";
   for(let r=0;r<rows;r++){
@@ -26,7 +31,7 @@ function pine(h,color,ornaments){
   return `<svg class="pine" width="${w}" height="${tr+8}" viewBox="0 0 ${w} ${tr+8}">${s}</svg>`;
 }
 
-/* ===== Casita con nieve ===== */
+/* ===== Snowy house ===== */
 function house(){
   const w=Math.round(64+rnd()*36), roof=["#E5404C","#17784A","#614AFC"][Math.floor(rnd()*3)], twoWin=rnd()<.6;
   const win=(x)=>`<rect class="win" x="${x}" y="62" width="16" height="15" fill="#F4C542" stroke="#16131F" stroke-width="2"/><path d="M${x+8} 62 V77 M${x} 69.5 H${x+16}" stroke="#16131F" stroke-width="1.4"/>`;
@@ -52,10 +57,12 @@ function lightsRow(n){
 const CAP=`<svg class="cap" viewBox="0 0 600 30" preserveAspectRatio="none"><path d="M4 16 Q4 4 18 4 H582 Q596 4 596 16 C590 22 580 26 568 22 C556 18 548 28 532 26 C516 24 510 16 494 20 C478 24 470 30 452 27 C436 24 428 16 410 19 C392 22 386 29 368 27 C350 25 344 17 326 20 C308 23 300 30 282 27 C266 24 258 17 240 20 C222 23 216 30 198 28 C180 26 172 17 154 20 C136 23 130 29 112 27 C94 25 88 18 70 21 C52 24 46 29 30 26 C16 23 8 22 4 16 Z" fill="#fff" stroke="#16131F" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 const DRIFT=`<svg class="drift" viewBox="0 0 600 22" preserveAspectRatio="none"><path d="M0 22 C 40 4, 90 2, 140 12 C 190 22, 240 2, 300 8 C 360 14, 400 0, 460 10 C 510 18, 560 4, 600 22 Z" fill="#FBF8F2" stroke="#16131F" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`;
 
-/* ===== Construir el mes ===== */
+/* ===== Build the month ===== */
 const track=$("#track"), ticks=$("#ticks"), cols=[];
-(function build(){
-  const now=new Date(), days=new Date(YEAR,MONTH+1,0).getDate();
+function buildMonth(){
+  track.innerHTML=""; ticks.innerHTML=""; cols.length=0;
+  seed=21; // same houses and trees on every render
+  const now=new Date(), days=new Date(YEAR,MONTH+1,0).getDate(), HOL=t("holidays");
   for(let d=1;d<=days;d++){
     const ev=EVENTS.find(e=>e.day===d), wkNum=Math.ceil((d+((new Date(YEAR,MONTH,1).getDay()+6)%7))/7);
     const isToday=now.getFullYear()===YEAR&&now.getMonth()===MONTH&&now.getDate()===d;
@@ -64,30 +71,31 @@ const track=$("#track"), ticks=$("#ticks"), cols=[];
     if(ev){
       el=document.createElement("button");
       el.className=`ev ${ev.track}`; el.dataset.id=EVENTS.indexOf(ev);
-      el.setAttribute("aria-label",`${ev.title}, ${dow(d)} ${d} de diciembre. Ver detalles`);
+      el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${t("viewDetails")}`);
       el.innerHTML=`<span class="legs"></span>${DRIFT}
         <div class="board">${CAP}${lightsRow(13)}
-          <div class="row mono"><span>${dow(d).slice(0,3)} ${p2(d)}.12</span><span>${esc(ev.format)}</span></div>
+          <div class="row mono"><span>${dateShort(d)}</span><span>${esc(L(ev.format))}</span></div>
           <div class="big">${p2(d)}</div>
-          <h3>${esc(ev.title)}</h3>
-          <div class="meta mono"><span>${fmt(ev.start)} – ${fmt(ev.end)}</span><span>${ev.confirmed?"✓ confirmado":"* por confirmar"}</span><span>Ver ficha →</span></div>
+          <h3>${esc(L(ev.title))}</h3>
+          <div class="meta mono"><span>${fmt(ev.start)} – ${fmt(ev.end)}</span><span>${ev.confirmed?t("confirmedShort"):t("tbcShort")}</span><span>${t("details")}</span></div>
         </div>
-        <span class="wd2 mono">${dow(d)}</span><span class="wk mono">Semana ${wkNum}</span>`;
+        <span class="wd2 mono">${dow(d)}</span><span class="wk mono">${t("week")} ${wkNum}</span>`;
     } else {
       el=document.createElement("div");
       el.className="col"+(HOL[d]?" hol":"")+(isToday?" today":"")+(isPast?" past":"");
       const roll=rnd();
       const tree = d===25 ? pine(150,"#17784A",true) : d===24 ? house() : (roll<.4 ? house() : roll<.8 ? pine(40+rnd()*70,rnd()<.25?"#614AFC":"#17784A",rnd()<.4) : "");
-      el.innerHTML=`<span class="dn">${p2(d)}</span>${HOL[d]?`<span class="tag mono">${HOL[d]}</span>`:""}${tree}<span class="wd mono">${dow(d)}</span><span class="wk mono">${d===1||new Date(YEAR,MONTH,d).getDay()===1?"Semana "+wkNum:""}</span>`;
+      el.innerHTML=`<span class="dn">${p2(d)}</span>${HOL[d]?`<span class="tag mono">${HOL[d]}</span>`:""}${tree}<span class="wd mono">${dow(d)}</span><span class="wk mono">${d===1||new Date(YEAR,MONTH,d).getDay()===1?t("week")+" "+wkNum:""}</span>`;
     }
     el.dataset.day=d; track.appendChild(el); cols.push(el);
-    const t=document.createElement("button");
-    t.className=ev?`e ${ev.track}`:""; t.title=`${d} dic`+(ev?` · ${ev.title}`:""); t.setAttribute("aria-label",t.title);
-    t.onclick=()=>goTo(d); ticks.appendChild(t);
+    const tick=document.createElement("button");
+    tick.className=ev?`e ${ev.track}`:""; tick.title=dayMonth(d,false)+(ev?` · ${L(ev.title)}`:""); tick.setAttribute("aria-label",tick.title);
+    tick.onclick=()=>goTo(d); ticks.appendChild(tick);
   }
-})();
+}
+buildMonth();
 
-/* ===== Colinas de puntos (parallax) ===== */
+/* ===== Dotted hills (parallax) ===== */
 function drawHills(w){
   const svg=$("#hills"), h=svg.clientHeight||200;
   svg.setAttribute("width",w); svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
@@ -97,11 +105,11 @@ function drawHills(w){
   svg.innerHTML=`<defs><pattern id="hd" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#614AFC"/></pattern></defs><path d="${d}" fill="url(#hd)" opacity=".55"/>`;
 }
 
-/* ===== Scroll horizontal ===== */
+/* ===== Horizontal scroll ===== */
 const month=$("#month"); let maxX=0, curDay=0;
 let colX=[], monthTop=0, monthLen=1, lastW=0;
 function layout(force){
-  if(force!==true && lastW===innerWidth && colX.length){ onScroll(); return; } // en móvil la barra del navegador cambia el alto: no rehacer todo
+  if(force!==true && lastW===innerWidth && colX.length){ onScroll(); return; } // on mobile the browser bar changes the height: skip the full rebuild
   lastW=innerWidth;
   maxX=Math.max(0,track.scrollWidth-innerWidth);
   month.style.height=(maxX+innerHeight)+"px";
@@ -125,12 +133,16 @@ function dropGift(color){
       g.style.transform=`translate(-60px,${fall}px) rotate(-200deg)`;
     };
 }
+function updateNow(d){
+  const ev=EVENTS.find(e=>e.day===d);
+  $("#now").textContent=`${dayMonth(d)} · ${ev?L(ev.format):(t("holidays")[d]||dow(d))}`;
+}
 function onScroll(){
   const p=progress(), x=p*maxX;
   const v=Math.max(-8,Math.min(8,(x-lastX)*.08)); lastX=x;
   sleighEl.style.transform=`translate3d(0,${(Math.sin(p*Math.PI*6)*14).toFixed(1)}px,0) rotate(${(-v).toFixed(2)}deg)`;
   hintEl.style.opacity=p>.02?0:1;
-  if(p<=0&&lastP<=0) { lastP=p; return; }  // aún no llegamos al recorrido
+  if(p<=0&&lastP<=0) { lastP=p; return; }  // not at the journey yet
   lastP=p;
   track.style.transform=`translate3d(${-x}px,0,0)`;
   hillsEl.style.transform=`translate3d(${-x*.45}px,0,0)`;
@@ -139,8 +151,8 @@ function onScroll(){
   if(best!==curDay){
     ticks.children[curDay]?.classList.remove("on"); ticks.children[best].classList.add("on"); curDay=best;
     const d=best+1, ev=EVENTS.find(e=>e.day===d);
-    $("#now").textContent=`${p2(d)} dic · ${ev?ev.format:(HOL[d]||dow(d))}`;
-    if(ev){ const c={builders:"#614AFC",equipos:"#17784A",comunidad:"#E5404C"}[ev.track]; dropGift(c); }
+    updateNow(d);
+    if(ev){ const c={builders:"#614AFC",teams:"#17784A",community:"#E5404C"}[ev.track]; dropGift(c); }
   }
 }
 function goTo(d){
@@ -154,31 +166,36 @@ addEventListener("resize",layout);
 ticks.children[0].classList.add("on");
 document.fonts?.ready.then(()=>layout(true)); layout(true);
 
-/* ===== Índice ===== */
-$("#rows").innerHTML=EVENTS.map((e,i)=>`<button class="r ${e.track}" data-id="${i}">
+/* ===== Event list ===== */
+function renderList(){
+  $("#rows").innerHTML=EVENTS.map((e,i)=>`<button class="r ${e.track}" data-id="${i}">
   <span class="d">${p2(e.day)}</span>
-  <span class="t">${esc(e.title)}<small>${dow(e.day)} · ${fmt(e.start)}</small></span>
-  <span class="f mono">${esc(e.format)}${e.confirmed?' · <b style="color:var(--pino)">confirmado</b>':""}</span>
+  <span class="t">${esc(L(e.title))}<small>${dow(e.day)} · ${fmt(e.start)}</small></span>
+  <span class="f mono">${esc(L(e.format))}${e.confirmed?` · <b style="color:var(--pine)">${t("confirmedTag")}</b>`:""}</span>
   <span class="h mono">${dow(e.day)} · ${fmt(e.start)}</span>
   <span class="ar">→</span></button>`).join("");
+}
 
-/* ===== Ficha ===== */
+/* ===== Event sheet ===== */
 const sheet=$("#sheet"); let cur=null, lastFocus=null;
+function fillSheet(e){
+  sheet.className="sheet "+e.track+(sheet.classList.contains("open")?" open":"");
+  $("#sFmt").textContent=`${L(e.format)} · ${dow(e.day)}`;
+  $("#sNum").textContent=p2(e.day);
+  $("#sTitle").textContent=L(e.title);
+  $("#sDate").textContent=dateLong(e.day);
+  $("#sTime").textContent=`${fmt(e.start)} – ${fmt(e.end)}`;
+  $("#sPlace").textContent=L(e.place);
+  $("#sFor").textContent=t("audience")[e.track];
+  $("#sStatus").textContent=e.confirmed?t("sheetConfirmed"):t("sheetTbc");
+  $("#sStatus").style.color=e.confirmed?"var(--pine)":"";
+  $("#sLuma").href=e.url||"https://luma.com/user/wmoralesdev";
+  $("#sLuma").textContent=e.url?t("registerLuma"):t("viewLuma");
+  $("#sDesc").textContent=L(e.desc);
+}
 function openSheet(i){
   const e=EVENTS[i]; cur=e; lastFocus=document.activeElement;
-  sheet.className="sheet "+e.track;
-  $("#sFmt").textContent=`${e.format} · ${dow(e.day)}`;
-  $("#sNum").textContent=p2(e.day);
-  $("#sTitle").textContent=e.title;
-  $("#sDate").textContent=`${dow(e.day)} ${e.day} de diciembre`;
-  $("#sTime").textContent=`${fmt(e.start)} – ${fmt(e.end)}`;
-  $("#sPlace").textContent=e.place;
-  $("#sFor").textContent=FOR[e.track];
-  $("#sStatus").textContent=e.confirmed?"✓ Confirmado":"* Fecha por confirmar";
-  $("#sStatus").style.color=e.confirmed?"var(--pino)":"";
-  $("#sLuma").href=e.url||"https://luma.com/user/wmoralesdev";
-  $("#sLuma").textContent=e.url?"Registrarme en Luma ↗":"Ver en Luma ↗";
-  $("#sDesc").textContent=e.desc;
+  fillSheet(e);
   requestAnimationFrame(()=>{sheet.classList.add("open");document.body.style.overflow="hidden";$("#sClose").focus();});
 }
 function closeSheet(){sheet.classList.remove("open");document.body.style.overflow="";lastFocus?.focus();}
@@ -186,21 +203,22 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("[data-id]");if
 $("#sClose").onclick=closeSheet;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))closeSheet();});
 $("#sIcs").onclick=()=>{ if(!cur) return; const e=cur, st=t=>`${YEAR}${p2(MONTH+1)}${p2(e.day)}T${t.replace(":","")}00`;
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ai Labs//Diciembre//ES","BEGIN:VEVENT",`UID:ailabs-dic-${e.day}-${YEAR}@ailabs.sv`,
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ai Labs//December//"+LANG.toUpperCase(),"BEGIN:VEVENT",`UID:ailabs-dec-${e.day}-${YEAR}@ailabs.sv`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,`DTSTART;TZID=America/El_Salvador:${st(e.start)}`,`DTEND;TZID=America/El_Salvador:${st(e.end)}`,
-    `SUMMARY:${e.title}${e.confirmed?"":" (fecha tentativa)"}`,`DESCRIPTION:${e.desc}${e.confirmed?"":" Fecha por confirmar."} ${e.url||"https://www.ailabs.sv/events"}`,`LOCATION:${e.place}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=`ailabs-${e.day}-dic.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+    `SUMMARY:${L(e.title)}${e.confirmed?"":t("icsTentative")}`,`DESCRIPTION:${L(e.desc)}${e.confirmed?"":t("icsTbc")} ${e.url||"https://www.ailabs.sv/events"}`,`LOCATION:${L(e.place)}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=`ailabs-dec-${e.day}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 
-/* ===== Título de puntos con luces ===== */
+/* ===== Dotted title with twinkling lights ===== */
 async function dotTitle(){
+  const word=t("titleWord");
   const svg=$("#dotTitle"), NS="http://www.w3.org/2000/svg";
   try{ await document.fonts.load('800 200px "Plus Jakarta Sans"'); }catch(e){}
   const FS=200, STEP=7, c=document.createElement("canvas"), ctx=c.getContext("2d");
   const font='800 '+FS+'px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.font=font; try{ctx.letterSpacing="-3px";}catch(e){}
-  const W=Math.ceil(ctx.measureText("Diciembre").width)+20, H=Math.ceil(FS*1.05);
+  const W=Math.ceil(ctx.measureText(word).width)+20, H=Math.ceil(FS*1.05);
   c.width=W; c.height=H; ctx.font=font; try{ctx.letterSpacing="-3px";}catch(e){}
-  ctx.fillStyle="#000"; ctx.textBaseline="alphabetic"; ctx.fillText("Diciembre",4,FS*.9);
+  ctx.fillStyle="#000"; ctx.textBaseline="alphabetic"; ctx.fillText(word,4,FS*.9);
   const data=ctx.getImageData(0,0,W,H).data;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML="";
   const colors=["#E5404C","#F4C542","#614AFC","#F4C542"]; let s=11, n=0;
@@ -217,7 +235,7 @@ async function dotTitle(){
 }
 dotTitle();
 
-/* ===== Música navideña (Jingle Bells, dominio público, sintetizada) ===== */
+/* ===== Christmas music (Jingle Bells, public domain, synthesized) ===== */
 const Music=(()=>{
   let ac=null, master=null, playing=false, timer=null, noiseBuf=null;
   const NOTE={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880};
@@ -225,7 +243,7 @@ const Music=(()=>{
     ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
     ["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
     ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
-  const BASS=["C3","C3","C3","C3","F3","C3","D3","G3","C3","C3","C3","C3","F3","C3","G3","C3"]; // una nota por compás (4 tiempos)
+  const BASS=["C3","C3","C3","C3","F3","C3","D3","G3","C3","C3","C3","C3","F3","C3","G3","C3"]; // one note per bar (4 beats)
   const BEAT=60/132;
   function bell(t,f,vol,dur){
     const o1=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
@@ -251,7 +269,7 @@ const Music=(()=>{
     const end=scheduleLoop(start);
     const next=()=>{
       if(!playing) return;
-      if(ac.state!=="running"){ timer=setTimeout(next,1000); return; } // esperando el primer toque
+      if(ac.state!=="running"){ timer=setTimeout(next,1000); return; } // waiting for the first gesture
       const wait=end-ac.currentTime-1.5;
       if(wait>0){ timer=setTimeout(next,wait*1000); return; }
       loop(Math.max(end,ac.currentTime+.05));
@@ -283,13 +301,13 @@ const Music=(()=>{
     sleighBells(){ if(!playing) return; const t=ac.currentTime; for(let i=0;i<6;i++) jingle(t+i*.06,.09); }
   };
 })();
-// Encendida por defecto: arranca con el primer toque, clic o tecla (los navegadores no permiten antes)
+// On by default: starts on the first tap, click or key press (browsers block audio before that)
 let userOff=false;
 function musicUI(){
   const on=Music.audible, armed=!userOff&&!Music.on;
   $("#musicBtn").setAttribute("aria-pressed",on);
-  $("#musicBtn").setAttribute("aria-label",on?"Pausar música navideña":"Activar música navideña");
-  $("#musicLbl").textContent=on?"Sonando":armed?"Tocá para música":"Música";
+  $("#musicBtn").setAttribute("aria-label",on?t("musicPause"):t("musicPlay"));
+  $("#musicLbl").textContent=on?t("musicOn"):armed?t("musicArmed"):t("musicOff");
 }
 const GESTURES=["pointerdown","keydown","touchend"];
 async function firstGesture(ev){
@@ -306,7 +324,7 @@ $("#musicBtn").onclick=async ev=>{
 };
 musicUI();
 
-/* ===== Árbol que se arma con la nieve ===== */
+/* ===== Tree that assembles from the snow ===== */
 (function(){
   const cv=$("#treeCv"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,1.5); let W,H,pts=[],t0=performance.now();
   function targets(){
@@ -320,14 +338,14 @@ musicUI();
       }
     }
     for(let k=0;k<3;k++)out.push({x:cx+(k-1)*gap*.6,y:bottom+gap*.6,r:gap*.24,c:"#16131F"});
-    // estrella de puntos
+    // dotted star
     for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;out.push({x:cx+Math.cos(a)*gap*.9,y:top-gap*.9+Math.sin(a)*gap*.9,r:gap*.22,c:"#E5404C"});}
     out.push({x:cx,y:top-gap*.9,r:gap*.3,c:"#E5404C"});
     return out;
   }
   let built=false, lastW=0;
   function size(){
-    if(built && cv.clientWidth===lastW) return; // ignorar cambios de alto (barra del navegador en móvil)
+    if(built && cv.clientWidth===lastW) return; // ignore height-only changes (mobile browser bar)
     W=lastW=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     const T=targets();
     pts=T.map(t=>built?{...t,sx:t.x,sy:t.y,delay:0}:{...t,sx:Math.random()*W,sy:-Math.random()*H*.9-10,delay:(1-t.y/H)*700+Math.random()*900});
@@ -356,7 +374,7 @@ musicUI();
   kick();
 })();
 
-/* ===== Nieve de tinta (se aparta del cursor) ===== */
+/* ===== Ink snow (moves away from the cursor) ===== */
 (function(){
   if(reduce) return;
   const c=$("#snow"),ctx=c.getContext("2d"),dpr=Math.min(devicePixelRatio||1,1.5); let W,H,fl=[],mx=-999,my=-999;
@@ -383,3 +401,24 @@ musicUI();
     requestAnimationFrame(f);
   })(0);
 })();
+
+/* ===== Language: static text, switcher and re-render ===== */
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.title=t("htmlTitle");
+  $('meta[name="description"]').setAttribute("content",t("metaDesc"));
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+  document.documentElement.style.setProperty("--today-tag",JSON.stringify(t("todayTag")));
+  document.querySelectorAll("#langSwitch button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
+}
+function setLang(lang){
+  if(lang===LANG) return;
+  LANG=lang; try{localStorage.setItem("ailabs-lang",lang);}catch(e){}
+  applyStatic(); renderCountdown(); renderList(); dotTitle(); musicUI();
+  buildMonth(); layout(true); ticks.children[curDay]?.classList.add("on"); updateNow(curDay+1);
+  if(cur&&sheet.classList.contains("open")) fillSheet(cur);
+}
+$("#langSwitch").addEventListener("click",ev=>{const b=ev.target.closest("[data-lang]"); if(b){ev.stopPropagation(); setLang(b.dataset.lang);}});
+applyStatic(); renderCountdown(); renderList(); updateNow(curDay+1);

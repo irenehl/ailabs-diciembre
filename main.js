@@ -412,6 +412,10 @@ function applyStatic(){
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
   document.documentElement.style.setProperty("--today-tag",JSON.stringify(t("todayTag")));
   document.querySelectorAll("#langSwitch button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
+  // the floating button always offers the other language, written in that language
+  $("#langFabLbl").textContent=LANG==="es"?"English":"Español";
+  $("#langFab").setAttribute("lang",LANG==="es"?"en":"es");
+  $("#langFab").setAttribute("aria-label",LANG==="es"?"Switch to English":"Cambiar a español");
 }
 function setLang(lang){
   if(lang===LANG) return;
@@ -420,5 +424,6 @@ function setLang(lang){
   buildMonth(); layout(true); ticks.children[curDay]?.classList.add("on"); updateNow(curDay+1);
   if(cur&&sheet.classList.contains("open")) fillSheet(cur);
 }
+$("#langFab").addEventListener("click",ev=>{ev.stopPropagation(); setLang(LANG==="es"?"en":"es");});
 $("#langSwitch").addEventListener("click",ev=>{const b=ev.target.closest("[data-lang]"); if(b){ev.stopPropagation(); setLang(b.dataset.lang);}});
 applyStatic(); renderCountdown(); renderList(); updateNow(curDay+1);

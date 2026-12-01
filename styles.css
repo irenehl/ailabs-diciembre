@@ -52,6 +52,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .lang button{font:inherit;letter-spacing:inherit;padding:5px 9px;color:var(--ink)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
+/* floating language button */
+.lang-fab{position:fixed;right:20px;bottom:20px;z-index:55;display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:var(--paper);border-radius:999px;padding:12px 18px 12px 14px;
+  font:500 15px var(--sans);box-shadow:0 8px 24px rgba(22,19,31,.28);transition:transform .2s}
+.lang-fab:hover{transform:translateY(-2px)}
+.lang-fab:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (max-width:760px){.lang-fab{right:14px;bottom:14px;padding:10px 14px 10px 12px;font-size:14px}}
+
 /* music */
 .music{display:inline-flex;align-items:center;gap:8px;font:inherit;letter-spacing:inherit;text-transform:inherit;border:1px solid var(--ink);padding:5px 10px;border-radius:999px}
 .music:hover{background:var(--ink);color:var(--paper)}

@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Source for og.png (1200×630), the preview image shown when the link is shared.
+     To regenerate: render this page at 1200×630 and save the screenshot as og.png. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F1EBDD;--ink:#16131F;--violet:#614AFC;--red:#E5404C;--pine:#17784A;--gold:#F4C542;--muted:#6B6475;
+        --mono:"DM Mono",ui-monospace,monospace;--display:"Plus Jakarta Sans",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--paper);color:var(--ink)}
+  .og{position:relative;width:1200px;height:630px;padding:44px 56px;overflow:hidden}
+  .og::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(97,74,252,.16) 1.4px,transparent 1.8px) 0 0/12px 12px;
+              -webkit-mask:linear-gradient(160deg,transparent 45%,#000);mask:linear-gradient(160deg,transparent 45%,#000)}
+  .mono{font:500 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .top{position:relative;display:flex;justify-content:space-between;align-items:center}
+  .top img{height:34px;display:block}
+  .top .tag{border:1.5px solid var(--ink);border-radius:999px;padding:9px 16px}
+  #title{position:relative;display:block;margin:34px 0 0 -6px;width:860px}
+  .sub{position:relative;font:700 28px/1.2 var(--display);letter-spacing:-.02em;margin:18px 0 0;max-width:640px}
+  .sub em{font-style:normal;color:var(--red)}
+  /* event chips along the bottom, under a string of lights */
+  .days{position:absolute;left:56px;right:56px;bottom:44px;display:flex;gap:14px}
+  .d{position:relative;flex:1;height:116px;background:var(--c);color:var(--paper);padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:space-between}
+  .d::after{content:"";position:absolute;inset:0;border:1.5px solid var(--ink);transform:translate(6px,6px)}
+  .d b{font:800 50px/.8 var(--display);letter-spacing:-.06em}
+  .d span{font:500 13px/1.15 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .d.v{--c:var(--violet)} .d.r{--c:var(--red)}
+  .d.gift{background:linear-gradient(90deg,transparent 72%,var(--ink) 72% calc(72% + 1.5px),var(--gold) calc(72% + 1.5px) calc(72% + 20px),var(--ink) calc(72% + 20px) calc(72% + 21.5px),transparent 0),
+                     linear-gradient(180deg,transparent 52%,var(--ink) 52% calc(52% + 1.5px),var(--gold) calc(52% + 1.5px) calc(52% + 20px),var(--ink) calc(52% + 20px) calc(52% + 21.5px),transparent 0),var(--red)}
+  .d.gift span{background:var(--red);padding:2px 4px;margin:-2px -4px;align-self:flex-start}
+  .lights{position:absolute;left:40px;right:40px;bottom:166px;height:30px}
+  .tree{position:absolute;right:58px;top:96px}
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="top">
+    <img src="https://www.ailabs.sv/brand/ailabs-dark.svg" alt="Ai Labs">
+    <span class="mono tag">Edición de diciembre · San Salvador</span>
+  </div>
+  <svg id="title" aria-label="Diciembre"></svg>
+  <p class="sub">Los eventos de Ai Labs para cerrar el año construyendo con IA. <em>Get curious.</em></p>
+  <svg class="tree" id="tree" aria-hidden="true"></svg>
+  <svg class="lights" id="lights" viewBox="0 0 1120 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="days">
+    <div class="d r"><b>04</b><span>??? Cowork</span></div>
+    <div class="d v"><b>10</b><span>Supabase Builder Day</span></div>
+    <div class="d v"><b>12</b><span>Devin Cowork</span></div>
+    <div class="d gift"><b>17</b><span>Por invitación</span></div>
+    <div class="d v"><b>18</b><span>ElevenCreative Build Night</span></div>
+  </div>
+</div>
+<script>
+const NS="http://www.w3.org/2000/svg";
+let s=11; const r=()=>(s=(s*9301+49297)%233280)/233280;
+
+// dotted "Diciembre" with lit bulbs, same technique as the page title
+async function title(){
+  try{ await document.fonts.load('800 200px "Plus Jakarta Sans"'); }catch(e){}
+  const word="Diciembre", FS=200, STEP=7, c=document.createElement("canvas"), ctx=c.getContext("2d");
+  const font='800 '+FS+'px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font=font; try{ctx.letterSpacing="-3px";}catch(e){}
+  const W=Math.ceil(ctx.measureText(word).width)+20, H=Math.ceil(FS*1.05);
+  c.width=W; c.height=H; ctx.font=font; try{ctx.letterSpacing="-3px";}catch(e){}
+  ctx.fillText(word,4,FS*.9);
+  const data=ctx.getImageData(0,0,W,H).data, cols=["#E5404C","#F4C542","#614AFC","#F4C542"]; let html="", n=0;
+  for(let y=STEP/2;y<H;y+=STEP) for(let x=STEP/2;x<W;x+=STEP){
+    if(data[((y|0)*W+(x|0))*4+3]<128) continue;
+    if(r()<.07){ const col=cols[n++%4]; html+=`<circle cx="${x}" cy="${y}" r="7" fill="${col}" opacity=".28"/><circle cx="${x}" cy="${y}" r="3.3" fill="${col}"/>`; }
+    else html+=`<circle cx="${x}" cy="${y}" r="2.7" fill="#17784A"/>`;
+  }
+  const t=document.getElementById("title"); t.setAttribute("viewBox",`0 0 ${W} ${H}`); t.innerHTML=html;
+}
+
+// dotted pine with ornaments
+function tree(){
+  const h=250, rows=Math.round(h/10), w=h*.62; let out="";
+  for(let i=0;i<rows;i++){
+    const y=8+i*10, half=2+(w/2-2)*(i/(rows-1)), n=Math.max(1,Math.round(half*2/9));
+    for(let j=0;j<=n;j++){
+      const x=w/2-half+(n?j*(half*2/n):half), e=Math.abs(x-w/2)/(half||1), orn=r()<.14&&i>1;
+      out+=`<circle cx="${x.toFixed(1)}" cy="${y}" r="${(orn?3.8:Math.max(1.2,3.8*(1-e*.65))).toFixed(1)}" fill="${orn?(r()<.5?"#E5404C":"#614AFC"):"#17784A"}"/>`;
+    }
+  }
+  const tr=rows*10+8;
+  out+=`<path d="M${w/2} -14 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#F4C542" stroke="#16131F" stroke-width="1.5"/>`;
+  out+=`<rect x="${w/2-4}" y="${tr-2}" width="8" height="14" fill="#16131F"/>`;
+  const t=document.getElementById("tree"); t.setAttribute("width",w); t.setAttribute("height",tr+14); t.setAttribute("viewBox",`0 -16 ${w} ${tr+30}`); t.innerHTML=out;
+}
+
+// string of lights above the event chips
+function lights(){
+  const cols=["#E5404C","#F4C542","#17784A","#614AFC"], n=26; let out=`<path d="M0 4 Q140 26 280 4 Q420 26 560 4 Q700 26 840 4 Q980 26 1120 4" fill="none" stroke="#16131F" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  for(let i=0;i<n;i++){
+    const x=20+i*(1080/(n-1)), p=(x%280)/280, y=4+44*p*(1-p);
+    out+=`<rect x="${x-2.5}" y="${y-1}" width="5" height="4" fill="#16131F"/><ellipse cx="${x}" cy="${y+8}" rx="4.5" ry="6.5" fill="${cols[i%4]}" stroke="#16131F" stroke-width="1.2"/>`;
+  }
+  document.getElementById("lights").innerHTML=out;
+}
+tree(); lights(); title();
+</script>
+</body>
+</html>

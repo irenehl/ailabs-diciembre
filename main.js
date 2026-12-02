@@ -74,16 +74,19 @@ function buildMonth(){
     const isPast=now.getFullYear()===YEAR&&now.getMonth()===MONTH&&now.getDate()>d;
     let el;
     if(ev){
-      el=document.createElement("button");
-      el.className=`ev ${ev.track}`; el.dataset.id=EVENTS.indexOf(ev);
-      el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${t("viewDetails")}`);
+      // with a Luma link the board goes straight to Luma; otherwise it opens the sheet
+      el=document.createElement(ev.url?"a":"button");
+      el.className=`ev ${ev.track}`;
+      if(ev.url){ el.href=ev.url; el.target="_blank"; el.rel="noopener"; }
+      else el.dataset.id=EVENTS.indexOf(ev);
+      el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${ev.url?t("goLumaAria"):t("viewDetails")}`);
       const gift=ev.track==="invite", mystery=ev.track==="mystery";
       el.innerHTML=`<span class="legs"></span>${DRIFT}
         <div class="board">${gift?`<span class="rib v" aria-hidden="true"></span><span class="rib h" aria-hidden="true"></span>${BOW}`:CAP+lightsRow(13)}${mystery?`<span class="qm" aria-hidden="true">?</span>`:""}
           <div class="row mono"><span>${dateShort(d)}</span><span>${esc(L(ev.format))}</span></div>
           <div class="big">${p2(d)}</div>
           <h3>${esc(L(ev.title))}</h3>
-          <div class="meta mono"><span>${when(ev)}</span>${badge(ev)?`<span>${badge(ev)}</span>`:""}<span>${t("details")}</span></div>
+          <div class="meta mono"><span>${when(ev)}</span>${badge(ev)?`<span>${badge(ev)}</span>`:""}<span>${ev.url?t("goLuma"):t("details")}</span></div>
         </div>
         <span class="wd2 mono">${dow(d)}</span><span class="wk mono">${t("week")} ${wkNum}</span>`;
     } else {
@@ -174,12 +177,12 @@ document.fonts?.ready.then(()=>layout(true)); layout(true);
 
 /* ===== Event list ===== */
 function renderList(){
-  $("#rows").innerHTML=EVENTS.map((e,i)=>`<button class="r ${e.track}" data-id="${i}">
+  $("#rows").innerHTML=EVENTS.map((e,i)=>`<${e.url?`a href="${e.url}" target="_blank" rel="noopener" aria-label="${esc(L(e.title))}. ${t("goLumaAria")}"`:`button data-id="${i}"`} class="r ${e.track}">
   <span class="d">${p2(e.day)}</span>
   <span class="t">${esc(L(e.title))}<small>${dow(e.day)}${e.start?` · ${fmt(e.start)}`:""}</small></span>
   <span class="f mono">${esc(L(e.format))}${e.url?` · <b style="color:var(--pine)">${t("openTag")}</b>`:""}</span>
   <span class="h mono">${dow(e.day)} · ${when(e)}</span>
-  <span class="ar">→</span></button>`).join("");
+  <span class="ar">${e.url?"↗":"→"}</span></${e.url?"a":"button"}>`).join("");
 }
 
 /* ===== Event sheet ===== */

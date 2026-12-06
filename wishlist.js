@@ -8,10 +8,10 @@ const WISHLISTS = {
   "devin-cowork": {
     // who the donations are for, shown above the list
     cause: {
-      title: { es: "Este meetup también es para ellos", en: "This meetup is for them too" },
+      title: { es: "Este cowork también es para ellos", en: "This cowork is for them too" },
       stat:  { es: "≈40 abuelitos", en: "≈40 elders" },
-      text:  { es: "El Devin Meetup lo hacemos para la comunidad, pero este diciembre también queremos ayudar a alguien más. En el Albergue del Adulto Mayor Simply Help viven alrededor de 40 abuelitos, y todo lo que llevés al meetup se los entregamos a ellos: víveres para la cocina y artículos de limpieza para la casa.",
-               en: "We're hosting the Devin Meetup for the community, but this December we also want to help someone else. About 40 elders live at the Simply Help senior shelter, and everything you bring to the meetup goes to them: groceries for the kitchen and cleaning supplies for the house." },
+      text:  { es: "El Devin Cowork lo hacemos para la comunidad, pero este diciembre también queremos ayudar a alguien más. En el Albergue del Adulto Mayor Simply Help viven alrededor de 40 abuelitos, y todo lo que llevés al cowork se los entregamos a ellos: víveres para la cocina y artículos de limpieza para la casa.",
+               en: "We're hosting the Devin Cowork for the community, but this December we also want to help someone else. About 40 elders live at the Simply Help senior shelter, and everything you bring to the cowork goes to them: groceries for the kitchen and cleaning supplies for the house." },
       how:   { es: "Elegí algo de la lista, marcá «Yo llevo esto» y traelo el sábado 12. Así vemos qué falta y no llevamos todos lo mismo.",
                en: "Pick something from the list, mark \"I'll bring this\" and bring it on Saturday the 12th. That way we can see what's missing and we don't all bring the same thing." },
       place: { es: "Albergue del Adulto Mayor Simply Help · Las Moras, Colón, La Libertad",

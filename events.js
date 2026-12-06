@@ -30,8 +30,8 @@ const EVENTS = [
     format: { es: "Meetup", en: "Meetup" },
     title:  { es: "Devin Meetup San Salvador", en: "Devin Meetup San Salvador" },
     place:  { es: "San Salvador, se comparte al aprobar tu registro", en: "San Salvador, shared once your registration is approved" },
-    desc:   { es: "Una tarde para trabajar con Devin, no para escucharlo en una tarima. Trabajamos juntos de 2 a 6 en proyectos reales, con Devin corriendo en paralelo, y al final cada grupo muestra lo que avanzó. Este diciembre también recolectamos víveres para un albergue de abuelitos. Cupo limitado y el registro requiere aprobación.",
-              en: "An afternoon of working with Devin, not listening to talks about it. We work side by side from 2 to 6 on real projects, with Devin running in parallel, and at the end each group shows what they got done. This December we're also collecting groceries for a senior shelter. Limited spots, and registration requires approval." } },
+    desc:   { es: "Una tarde de charlas sobre Devin y cómo está cambiando la forma de construir software, de 2 a 6. Escuchamos a quienes ya lo usan en proyectos reales, hacemos preguntas y cerramos el año con la comunidad. Este diciembre también recolectamos víveres para un albergue de abuelitos. Cupo limitado y el registro requiere aprobación.",
+              en: "An afternoon of talks about Devin and how it's changing the way we build software, from 2 to 6. We'll hear from people already using it on real projects, ask questions and close out the year with the community. This December we're also collecting groceries for a senior shelter. Limited spots, and registration requires approval." } },
 
   { day: 17, track: "invite",
     format: { es: "Por invitación", en: "Invite only" },

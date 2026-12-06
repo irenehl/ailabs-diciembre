@@ -170,7 +170,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .ev.xmas h3,.ev.xmas .big{max-width:60%}
 .ticks button.xmas{--c:var(--pine)}
 .r.xmas{--c:var(--pine)}
-@media (prefers-reduced-motion: reduce){.ev.xmas .snow,.ev.xmas .xtree::before{animation:none}}
+@media (prefers-reduced-motion: reduce){.ev.xmas .snow,.ev.xmas .xtree::before,.sheet .xdeco .snow,.sheet .xdeco .xtree::before,.sheet .xdeco .lights i{animation:none}}
 .ev.mystery .qm{position:absolute;right:4%;top:6%;font:800 clamp(180px,38vh,360px)/.8 var(--display);color:var(--gold);opacity:.9;pointer-events:none;transform:rotate(8deg);animation:qbob 4s ease-in-out infinite}
 @keyframes qbob{50%{transform:rotate(-4deg) translateY(-6px)}}
 .ev.mystery h3{letter-spacing:.08em}
@@ -224,6 +224,22 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
 .sheet .l::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(241,235,221,.2) 1.3px,transparent 1.7px) 0 0/8px 8px;-webkit-mask:linear-gradient(200deg,#000,transparent 65%);mask:linear-gradient(200deg,#000,transparent 65%)}
 .sheet .l .big{position:relative;font:800 clamp(160px,34vw,520px)/.75 var(--display);letter-spacing:-.08em;margin-top:auto;margin-left:-.05em}
 .sheet .l .mono{position:relative}
+/* Christmas sheet: candy-cane frame, snow, lights, dotted tree and stamp */
+.sheet .stamp[hidden]{display:none}
+.sheet.xmas .l{border:14px solid;border-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,#FBF8F2 14px 28px) 14}
+.sheet .xdeco{position:absolute;inset:0;pointer-events:none}
+.sheet .xdeco .snow{position:absolute;inset:0;background:radial-gradient(circle,#FBF8F2 1.8px,transparent 2.4px) 0 0/52px 52px,radial-gradient(circle,#FBF8F2 1.2px,transparent 1.7px) 26px 19px/41px 41px;opacity:.5;animation:snowfall 12s linear infinite}
+.sheet .xdeco .lights{position:absolute;left:3vw;right:3vw;top:calc(var(--head) - 34px);height:40px;display:flex;justify-content:space-between;z-index:1}
+.sheet .xdeco .lights svg{position:absolute;inset:0;width:100%;height:100%}
+.sheet .xdeco .lights i{position:relative;width:12px;height:17px;border-radius:50% 50% 45% 45%;background:var(--b);border:1.2px solid var(--ink);animation:blink 1.6s steps(2,jump-none) infinite;margin-top:var(--y)}
+.sheet .xdeco .lights i::before{content:"";position:absolute;left:50%;top:-5px;width:7px;height:5px;transform:translateX(-50%);background:var(--ink)}
+.sheet .xdeco .lights i:nth-child(odd){animation-delay:-.8s}
+.sheet .xdeco .xtree{position:absolute;right:5%;top:calc(var(--head) + 11vh);height:min(38vh,30vw)}
+.sheet .xdeco .xtree svg{height:100%;width:auto;overflow:visible}
+.sheet .xdeco .xtree svg rect{fill:var(--gold)}
+.sheet .xdeco .xtree::before{content:"★";position:absolute;left:50%;top:-.6em;transform:translateX(-50%);font-size:48px;line-height:1;color:var(--gold);-webkit-text-stroke:1.4px var(--ink);animation:qbob 3s ease-in-out infinite}
+.sheet .l .stamp{align-self:flex-start;margin-top:14px;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:6px 12px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--ink);z-index:2}
+.sheet.xmas .l .big{text-shadow:8px 8px 0 var(--red)}
 .sheet .rgt{padding:calc(var(--head) + 3vh) 4vw 4vh;display:flex;flex-direction:column;overflow:auto}
 .sheet h3{font:800 clamp(34px,4vw,60px)/.98 var(--display);letter-spacing:-.05em;margin:3vh 0 4vh;max-width:14ch}
 .sheet dl{display:grid;grid-template-columns:110px 1fr;margin:0 0 4vh;border-top:1px solid var(--ink)}
@@ -287,6 +303,11 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
   .sheet{grid-template-columns:1fr;grid-template-rows:38vh 1fr}
   .sheet .l{padding:calc(var(--head) + 2vh) 16px 2vh}
   .sheet .l .big{font-size:42vw}
+  .sheet.xmas .l{border-width:9px}
+  .sheet .xdeco .lights{top:calc(var(--head) - 30px);left:12px;right:12px}
+  .sheet .xdeco .xtree{top:calc(var(--head) + 6vh);height:24vh;right:8%}
+  .sheet .xdeco .xtree::before{font-size:28px}
+  .sheet.xmas .l .big{text-shadow:5px 5px 0 var(--red)}
   .sheet .rgt{padding:3vh 16px 4vh}
   .sheet .cause img{height:200px}
   .sheet .wish li{grid-template-columns:1fr auto;row-gap:6px}

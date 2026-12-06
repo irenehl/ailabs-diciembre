@@ -193,6 +193,12 @@ function fillSheet(e){
   sheet.className="sheet "+e.track+(e.xmas?" xmas":"")+(sheet.classList.contains("open")?" open":"");
   $("#sFmt").textContent=`${L(e.format)} · ${dow(e.day)}`;
   $("#sNum").textContent=p2(e.day);
+  // Christmas event: same snow, lights, tree and stamp as its board
+  const xd=$("#sXmas");
+  if(e.xmas){
+    if(!xd.childElementCount){ const s0=seed; xd.innerHTML=`<span class="snow"></span>${lightsRow(21)}<span class="xtree">${pine(320,"#F1EBDD",true)}</span>`; seed=s0; }
+  } else xd.innerHTML="";
+  $("#sStamp").hidden=!e.xmas; $("#sStamp").textContent=e.xmas?t("xmasTag"):"";
   $("#sTitle").textContent=L(e.title);
   $("#sDate").textContent=dateLong(e.day);
   $("#sTime").textContent=when(e);

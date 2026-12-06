@@ -211,6 +211,30 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
 .sheet dt,.sheet dd{margin:0;padding:12px 0;border-bottom:1px solid var(--ink)}
 .sheet dt{color:var(--muted)}
 .sheet .desc{font-size:19px;line-height:1.5;max-width:42ch;margin:0 0 4vh}
+.sheet .cause{margin:0 0 5vh;max-width:560px;padding-top:4vh;border-top:2px solid var(--ink)}
+.sheet .cause .photos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:0 0 22px}
+.sheet .cause img{display:block;width:100%;height:280px;object-fit:cover;border:1px solid var(--ink)}
+.sheet .cause .stat{display:inline-block;font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;background:var(--c);color:var(--paper);padding:5px 10px;border-radius:999px;margin:0 0 12px}
+.sheet .cause h4{font:800 clamp(28px,3vw,40px)/1 var(--display);letter-spacing:-.04em;margin:0 0 14px}
+.sheet .cause p{font-size:17px;line-height:1.55;margin:0 0 12px;max-width:46ch}
+.sheet .cause .how{color:var(--muted)}
+.sheet .cause .place{display:block;margin-top:14px;color:var(--muted)}
+.sheet .cause .share{margin-top:18px;padding:10px 16px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);cursor:pointer}
+.sheet .cause .share:hover{background:var(--c);border-color:var(--c)}
+.sheet .wish{margin:0 0 4vh;max-width:560px}
+.sheet .wish h4{font:800 26px/1 var(--display);letter-spacing:-.03em;margin:0 0 10px}
+.sheet .wish .note{margin:0 0 16px;color:var(--muted);font-size:15px;max-width:48ch}
+.sheet .wish ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.sheet .wish li{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ink)}
+.sheet .wish .n{min-width:2ch;text-align:right;color:var(--muted)}
+.sheet .wish .n.has{color:var(--ink)}
+.sheet .wish button{font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.sheet .wish button:hover{background:var(--paper-2)}
+.sheet .wish button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--paper)}
+.sheet .wish button:disabled{opacity:.55;cursor:progress}
+.sheet .wish .err{margin:10px 0 0;color:var(--red);font-size:14px}
+.sheet .wish .err:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sheet .acts{display:flex;gap:28px;flex-wrap:wrap;margin-top:auto}
 .sheet .close{position:absolute;top:calc(var(--head) + 16px);right:24px;z-index:2;display:flex;gap:8px;align-items:center}
 .sheet .close:hover{text-decoration:underline}
@@ -245,6 +269,9 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
   .sheet .l{padding:calc(var(--head) + 2vh) 16px 2vh}
   .sheet .l .big{font-size:42vw}
   .sheet .rgt{padding:3vh 16px 4vh}
+  .sheet .cause img{height:200px}
+  .sheet .wish li{grid-template-columns:1fr auto;row-gap:6px}
+  .sheet .wish li button{grid-column:1/-1;justify-self:start}
   .sheet .close{top:calc(var(--head) + 12px);right:16px;color:var(--paper)}
 }
 @media (min-width:761px){ .r .t small{display:none} }

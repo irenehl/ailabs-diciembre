@@ -4,6 +4,8 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const fmt=hm=>{let[h,m]=hm.split(":").map(Number);const ap=h>=12?t("pm"):t("am");h=h%12||12;return`${h}:${p2(m)} ${ap}`};
 // time range, or a placeholder when the event has no public time yet
 const when=e=>e.start?`${fmt(e.start)} – ${fmt(e.end)}`:(e.track==="invite"?t("timeInvite"):e.track==="mystery"?"??:??":t("timeSoon"));
+// events with a wishlist open the sheet (it has the Luma button); the rest go straight to Luma
+const direct=e=>!!e.url&&!e.wishlist;
 const badge=e=>e.url?t("openShort"):e.track==="invite"?t("inviteShort"):e.track==="mystery"?t("mysteryShort"):"";
 const TRACK_COLOR={builders:"#614AFC",teams:"#17784A",community:"#E5404C",invite:"#E5404C",mystery:"#16131F"};
 const dow=d=>t("days")[new Date(YEAR,MONTH,d).getDay()];
@@ -74,19 +76,19 @@ function buildMonth(){
     const isPast=now.getFullYear()===YEAR&&now.getMonth()===MONTH&&now.getDate()>d;
     let el;
     if(ev){
-      // with a Luma link the board goes straight to Luma; otherwise it opens the sheet
-      el=document.createElement(ev.url?"a":"button");
+      // with a Luma link (and no wishlist) the board goes straight to Luma; otherwise it opens the sheet
+      el=document.createElement(direct(ev)?"a":"button");
       el.className=`ev ${ev.track}`;
-      if(ev.url){ el.href=ev.url; el.target="_blank"; el.rel="noopener"; }
+      if(direct(ev)){ el.href=ev.url; el.target="_blank"; el.rel="noopener"; }
       else el.dataset.id=EVENTS.indexOf(ev);
-      el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${ev.url?t("goLumaAria"):t("viewDetails")}`);
+      el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${direct(ev)?t("goLumaAria"):t("viewDetails")}`);
       const gift=ev.track==="invite", mystery=ev.track==="mystery";
       el.innerHTML=`<span class="legs"></span>${DRIFT}
         <div class="board">${gift?`<span class="rib v" aria-hidden="true"></span><span class="rib h" aria-hidden="true"></span>${BOW}`:CAP+lightsRow(13)}${mystery?`<span class="qm" aria-hidden="true">?</span>`:""}
           <div class="row mono"><span>${dateShort(d)}</span><span>${esc(L(ev.format))}</span></div>
           <div class="big">${p2(d)}</div>
           <h3>${esc(L(ev.title))}</h3>
-          <div class="meta mono"><span>${when(ev)}</span>${badge(ev)?`<span>${badge(ev)}</span>`:""}<span>${ev.url?t("goLuma"):t("details")}</span></div>
+          <div class="meta mono"><span>${when(ev)}</span>${badge(ev)?`<span>${badge(ev)}</span>`:""}<span>${direct(ev)?t("goLuma"):ev.wishlist?t("wishCta"):t("details")}</span></div>
         </div>
         <span class="wd2 mono">${dow(d)}</span><span class="wk mono">${t("week")} ${wkNum}</span>`;
     } else {
@@ -177,12 +179,12 @@ document.fonts?.ready.then(()=>layout(true)); layout(true);
 
 /* ===== Event list ===== */
 function renderList(){
-  $("#rows").innerHTML=EVENTS.map((e,i)=>`<${e.url?`a href="${e.url}" target="_blank" rel="noopener" aria-label="${esc(L(e.title))}. ${t("goLumaAria")}"`:`button data-id="${i}"`} class="r ${e.track}">
+  $("#rows").innerHTML=EVENTS.map((e,i)=>`<${direct(e)?`a href="${e.url}" target="_blank" rel="noopener" aria-label="${esc(L(e.title))}. ${t("goLumaAria")}"`:`button data-id="${i}"`} class="r ${e.track}">
   <span class="d">${p2(e.day)}</span>
   <span class="t">${esc(L(e.title))}<small>${dow(e.day)}${e.start?` · ${fmt(e.start)}`:""}</small></span>
   <span class="f mono">${esc(L(e.format))}${e.url?` · <b style="color:var(--pine)">${t("openTag")}</b>`:""}</span>
   <span class="h mono">${dow(e.day)} · ${when(e)}</span>
-  <span class="ar">${e.url?"↗":"→"}</span></${e.url?"a":"button"}>`).join("");
+  <span class="ar">${direct(e)?"↗":"→"}</span></${direct(e)?"a":"button"}>`).join("");
 }
 
 /* ===== Event sheet ===== */
@@ -202,13 +204,16 @@ function fillSheet(e){
   $("#sLuma").href=e.url||"https://luma.com/user/wmoralesdev";
   $("#sLuma").textContent=e.url?t("registerLuma"):t("viewLuma");
   $("#sDesc").textContent=L(e.desc);
+  renderWishlist();
 }
 function openSheet(i){
   const e=EVENTS[i]; cur=e; lastFocus=document.activeElement;
   fillSheet(e);
+  if(e.wishlist){ loadWishlist(e.wishlist); if(!isWishUrl()) try{history.replaceState(null,"",WISH_PATH+location.search);}catch(err){} }
   requestAnimationFrame(()=>{sheet.classList.add("open");document.body.style.overflow="hidden";$("#sClose").focus();});
 }
-function closeSheet(){sheet.classList.remove("open");document.body.style.overflow="";lastFocus?.focus();}
+function closeSheet(){sheet.classList.remove("open");document.body.style.overflow="";lastFocus?.focus();
+  if(isWishUrl()) try{history.replaceState(null,"","/"+location.search);}catch(e){}}
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-id]");if(t)openSheet(+t.dataset.id);});
 $("#sClose").onclick=closeSheet;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))closeSheet();});
@@ -218,6 +223,79 @@ $("#sIcs").onclick=()=>{ if(!cur) return; const e=cur, ymd=d=>`${YEAR}${p2(MONTH
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,...span,
     `SUMMARY:${L(e.title)}`,`DESCRIPTION:${L(e.desc)} ${e.url||"https://www.ailabs.sv/events"}`,`LOCATION:${L(e.place)}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=`ailabs-dec-${e.day}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
+/* ===== Wishlist: anonymous "I'll bring this" counts (api/wishlist.js) =====
+   The browser remembers which items this visitor marked, so they can undo it.
+   The server only stores a count per item. */
+const WL_KEY="ailabs-wishlist", wlCounts={}, wlPending=new Set(); let wlErr="";
+const wlMine=()=>{try{return JSON.parse(localStorage.getItem(WL_KEY))||{};}catch(e){return {};}};
+const wlSetMine=(list,item,on)=>{const all=wlMine(),s=new Set(all[list]||[]);on?s.add(item):s.delete(item);all[list]=[...s];try{localStorage.setItem(WL_KEY,JSON.stringify(all));}catch(e){}};
+/* Shareable link: /wishlist (or #wishlist) opens the event that has a wishlist, scrolled to it */
+const WISH_PATH="/wishlist";
+const isWishUrl=()=>location.pathname.replace(/\/+$/,"")===WISH_PATH||location.hash==="#wishlist";
+function openWishFromUrl(){
+  if(!isWishUrl()) return;
+  const i=EVENTS.findIndex(e=>e.wishlist); if(i<0) return;
+  if(!(cur===EVENTS[i]&&sheet.classList.contains("open"))) openSheet(i);
+  setTimeout(()=>$("#sCause").hidden?$("#sWish").scrollIntoView({block:"start"}):$("#sCause").scrollIntoView({block:"start"}),reduce?0:650);
+}
+addEventListener("hashchange",openWishFromUrl);
+async function shareWish(btn){
+  const url=location.origin+WISH_PATH, list=cur&&WISHLISTS[cur.wishlist], title=list&&list.cause?L(list.cause.title):t("wishTitle");
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){ try{await navigator.share({title,url});}catch(e){} return; }
+  try{await navigator.clipboard.writeText(url); btn.textContent=t("wishCopied");}
+  catch(e){ prompt(t("wishCopyPrompt"),url); }
+  setTimeout(()=>{btn.textContent=t("wishShare");},2200);
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("#sShare"); if(b) shareWish(b);});
+function renderCause(list){
+  const box=$("#sCause"), c=list&&list.cause;
+  if(!c){box.hidden=true;box.innerHTML="";return;}
+  box.hidden=false;
+  box.innerHTML=`<div class="photos">${(c.photos||[]).map(p=>`<img src="${esc(p.src)}" alt="${esc(L(p.alt))}" loading="lazy">`).join("")}</div>`+
+    `<span class="stat">${esc(L(c.stat))}</span><h4 id="sCauseTitle">${esc(L(c.title))}</h4>`+
+    `<p>${esc(L(c.text))}</p><p class="how">${esc(L(c.how))}</p><span class="mono place">${esc(L(c.place))}</span>`+
+    `<button type="button" class="share mono" id="sShare">${esc(t("wishShare"))}</button>`;
+}
+function renderWishlist(focusId){
+  const box=$("#sWish"), key=cur&&cur.wishlist, list=key&&WISHLISTS[key];
+  if(!focusId) renderCause(list);
+  if(!list){box.hidden=true;box.innerHTML="";return;}
+  const mine=new Set(wlMine()[key]||[]), counts=wlCounts[key]||{};
+  box.hidden=false;
+  box.innerHTML=`<h4 id="sWishTitle">${esc(t("wishTitle"))}</h4><p class="note">${esc(t("wishNote"))}</p><ul>`+
+    list.items.map(it=>{const on=mine.has(it.id), n=counts[it.id]||0;
+      return `<li><span>${esc(L(it.label))}</span><span class="mono n${n?" has":""}" title="${esc(t("wishCount")(n))}"><span aria-hidden="true">${n}</span><span class="sr">${esc(t("wishCount")(n))}</span></span>`+
+        `<button type="button" data-wish="${esc(it.id)}" aria-pressed="${on}"${wlPending.has(key+"/"+it.id)?" disabled":""}>${esc(on?t("wishUndo"):t("wishBring"))}</button></li>`;}).join("")+
+    `</ul><p class="err" role="status">${esc(wlErr)}</p>`;
+  if(focusId) box.querySelector(`[data-wish="${focusId}"]`)?.focus();
+}
+async function loadWishlist(key){
+  wlErr="";
+  try{
+    const r=await fetch(`/api/wishlist?list=${encodeURIComponent(key)}`,{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    wlCounts[key]=(await r.json()).counts||{};
+  }catch(e){ wlErr=t("wishLoadError"); }
+  if(cur&&cur.wishlist===key) renderWishlist(document.activeElement?.dataset?.wish);
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-wish]"); if(!b||!cur||!cur.wishlist) return;
+  const key=cur.wishlist, item=b.dataset.wish, pk=key+"/"+item;
+  if(wlPending.has(pk)) return;
+  const on=!(wlMine()[key]||[]).includes(item), delta=on?1:-1, counts=(wlCounts[key]||={});
+  // optimistic update, rolled back if the request fails
+  wlPending.add(pk); wlErr=""; wlSetMine(key,item,on); counts[item]=Math.max(0,(counts[item]||0)+delta); renderWishlist(item);
+  try{
+    const r=await fetch("/api/wishlist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:key,item,delta})});
+    if(!r.ok) throw new Error(r.status);
+    counts[item]=(await r.json()).count;
+  }catch(e){
+    wlSetMine(key,item,!on); counts[item]=Math.max(0,(counts[item]||0)-delta); wlErr=t("wishError");
+  }
+  wlPending.delete(pk);
+  if(cur&&cur.wishlist===key) renderWishlist(item);
+});
 
 /* ===== Dotted title with twinkling lights ===== */
 async function dotTitle(){
@@ -438,3 +516,4 @@ function setLang(lang){
 $("#langFab").addEventListener("click",ev=>{ev.stopPropagation(); setLang(LANG==="es"?"en":"es");});
 $("#langSwitch").addEventListener("click",ev=>{const b=ev.target.closest("[data-lang]"); if(b){ev.stopPropagation(); setLang(b.dataset.lang);}});
 applyStatic(); renderCountdown(); renderList(); updateNow(curDay+1);
+openWishFromUrl();

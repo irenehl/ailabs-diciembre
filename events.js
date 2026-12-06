@@ -2,6 +2,7 @@
    Every text field has a Spanish (es) and an English (en) version.
    Add the Luma url once an event is published: it shows "Registration open".
    Special tracks: "invite" renders as a wrapped gift, "mystery" as a ??? board.
+   Add wishlist: "<key>" to show a wishlist from wishlist.js in the event sheet.
    Leave start/end out when the time isn't public yet. */
 const YEAR = 2026, MONTH = 11; // December (0 = January)
 
@@ -25,11 +26,12 @@ const EVENTS = [
 
   { day: 12, start: "14:00", end: "18:00", track: "builders",
     url: "https://luma.com/9xhs0wzo",
+    wishlist: "devin-cowork",
     format: { es: "Cowork", en: "Cowork" },
     title:  { es: "Devin Cowork San Salvador", en: "Devin Cowork San Salvador" },
     place:  { es: "San Salvador, se comparte al aprobar tu registro", en: "San Salvador, shared once your registration is approved" },
-    desc:   { es: "Una tarde para trabajar con Devin, no para escucharlo en una tarima. Traé tu laptop y un proyecto real: trabajamos juntos de 2 a 6, con Devin corriendo en paralelo, y al final cada grupo muestra lo que avanzó. Cupo limitado y el registro requiere aprobación.",
-              en: "An afternoon of working with Devin, not listening to talks about it. Bring your laptop and a real project: we work side by side from 2 to 6 with Devin running in parallel, and at the end each group shows what they got done. Limited spots, and registration requires approval." } },
+    desc:   { es: "Una tarde para trabajar con Devin, no para escucharlo en una tarima. Traé tu laptop y un proyecto real: trabajamos juntos de 2 a 6, con Devin corriendo en paralelo, y al final cada grupo muestra lo que avanzó. Este diciembre también recolectamos víveres para un albergue de abuelitos. Cupo limitado y el registro requiere aprobación.",
+              en: "An afternoon of working with Devin, not listening to talks about it. Bring your laptop and a real project: we work side by side from 2 to 6 with Devin running in parallel, and at the end each group shows what they got done. This December we're also collecting groceries for a senior shelter. Limited spots, and registration requires approval." } },
 
   { day: 17, track: "invite",
     format: { es: "Por invitación", en: "Invite only" },

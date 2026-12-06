@@ -1,0 +1,11 @@
+{
+  "name": "ailabs-diciembre",
+  "private": true,
+  "description": "Ai Labs December calendar. Static page plus one Vercel function for the wishlist.",
+  "scripts": {
+    "dev": "node scripts/dev.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

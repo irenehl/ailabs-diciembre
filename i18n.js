@@ -4,7 +4,7 @@
 const I18N = {
   es: {
     htmlTitle: "Diciembre en Ai Labs",
-    metaDesc: "Los eventos de Ai Labs para cerrar el año construyendo con IA en San Salvador: el ??? Cowork, el Supabase Builder Day, el Devin Cowork, la ElevenCreative Build Night y un evento por invitación.",
+    metaDesc: "Los eventos de Ai Labs para cerrar el año construyendo con IA en San Salvador: un cowork, el Supabase Builder Day, el Devin Meetup, la ElevenCreative Build Night y un evento por invitación.",
     titleWord: "Diciembre",
     days: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
     monthShort: "dic", monthLong: "diciembre",
@@ -17,7 +17,7 @@ const I18N = {
     metaDates: "01 — 31<br>Diciembre 2026",
     metaCountdown: "Navidad en",
     days_n: n => `${n} días`, today: "¡hoy!", todayTag: " · hoy",
-    intro: "Encuentros para cerrar el año construyendo con IA: el ??? Cowork, el Supabase Builder Day, el Devin Cowork, la ElevenCreative Build Night y un regalo que todavía no abrimos.",
+    intro: "Encuentros para cerrar el año construyendo con IA: el ??? Cowork, el Supabase Builder Day, el Devin Meetup, la ElevenCreative Build Night y un regalo que todavía no abrimos.",
     scrollCue: "Bajá para recorrer el mes",
     journeyAria: "Recorrido por diciembre",
     sleighHint: "Seguí el trineo →",
@@ -49,7 +49,7 @@ const I18N = {
   },
   en: {
     htmlTitle: "December at Ai Labs",
-    metaDesc: "Ai Labs events to close the year building with AI in San Salvador: the ??? Cowork, the Supabase Builder Day, the Devin Cowork, the ElevenCreative Build Night and an invite-only event.",
+    metaDesc: "Ai Labs events to close the year building with AI in San Salvador: a cowork, the Supabase Builder Day, the Devin Meetup, the ElevenCreative Build Night and an invite-only event.",
     titleWord: "December",
     days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     monthShort: "Dec", monthLong: "December",
@@ -62,7 +62,7 @@ const I18N = {
     metaDates: "01 — 31<br>December 2026",
     metaCountdown: "Christmas in",
     days_n: n => `${n} days`, today: "today!", todayTag: " · today",
-    intro: "Gatherings to close the year building with AI: the ??? Cowork, the Supabase Builder Day, the Devin Cowork, the ElevenCreative Build Night and one gift we haven't unwrapped yet.",
+    intro: "Gatherings to close the year building with AI: the ??? Cowork, the Supabase Builder Day, the Devin Meetup, the ElevenCreative Build Night and one gift we haven't unwrapped yet.",
     scrollCue: "Scroll to travel through the month",
     journeyAria: "Journey through December",
     sleighHint: "Follow the sleigh →",

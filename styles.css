@@ -152,6 +152,25 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 @keyframes wiggle{0%,86%,100%{transform:translateX(50%) rotate(0)}90%{transform:translateX(50%) rotate(-6deg)}95%{transform:translateX(50%) rotate(5deg)}}
 .ev.invite .row{margin-top:6px}
 /* mystery: dark board with a giant question mark */
+/* Dec 12: the Christmas party board */
+.ev.xmas{--c:var(--pine)}
+.ev.xmas .board{border:9px solid;border-image:repeating-linear-gradient(-45deg,var(--red) 0 9px,#FBF8F2 9px 18px) 9}
+.ev.xmas .board::after{inset:-9px}
+.ev.xmas .snow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#FBF8F2 1.6px,transparent 2.2px) 0 0/46px 46px,radial-gradient(circle,#FBF8F2 1.1px,transparent 1.6px) 23px 17px/38px 38px;opacity:.55;animation:snowfall 9s linear infinite}
+@keyframes snowfall{to{background-position:0 460px,23px 397px}}
+.ev.xmas .xtree{position:absolute;right:6%;top:96px;bottom:clamp(70px,10vh,100px);pointer-events:none}
+.ev.xmas .xtree svg{height:100%;width:auto;overflow:visible}
+.ev.xmas .xtree svg rect{fill:var(--gold)}
+.ev.xmas .xtree::before{content:"★";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:34px;line-height:1;color:var(--gold);-webkit-text-stroke:1.2px var(--ink);animation:qbob 3s ease-in-out infinite}
+.ev.xmas .stamp{position:relative;order:1;align-self:flex-start;margin:10px 0 6px;z-index:2;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:5px 10px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--ink)}
+.ev.xmas .row{margin-top:22px;order:0}
+.ev.xmas .big,.ev.xmas h3,.ev.xmas .meta{order:2}
+.ev.xmas .big{text-shadow:5px 5px 0 var(--red);font-size:clamp(64px,12vh,150px)}
+.ev.xmas h3{margin:12px 0 10px}
+.ev.xmas h3,.ev.xmas .big{max-width:60%}
+.ticks button.xmas{--c:var(--pine)}
+.r.xmas{--c:var(--pine)}
+@media (prefers-reduced-motion: reduce){.ev.xmas .snow,.ev.xmas .xtree::before{animation:none}}
 .ev.mystery .qm{position:absolute;right:4%;top:6%;font:800 clamp(180px,38vh,360px)/.8 var(--display);color:var(--gold);opacity:.9;pointer-events:none;transform:rotate(8deg);animation:qbob 4s ease-in-out infinite}
 @keyframes qbob{50%{transform:rotate(-4deg) translateY(-6px)}}
 .ev.mystery h3{letter-spacing:.08em}
@@ -239,7 +258,7 @@ footer .fr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ma
 .sheet .close{position:absolute;top:calc(var(--head) + 16px);right:24px;z-index:2;display:flex;gap:8px;align-items:center}
 .sheet .close:hover{text-decoration:underline}
 .sheet .status:empty{display:none}
-.sheet.builders{--c:var(--violet)}.sheet.teams{--c:var(--pine)}.sheet.community,.sheet.invite{--c:var(--red)}.sheet.mystery{--c:var(--ink)}
+.sheet.builders{--c:var(--violet)}.sheet.xmas{--c:var(--pine)}.sheet.teams{--c:var(--pine)}.sheet.community,.sheet.invite{--c:var(--red)}.sheet.mystery{--c:var(--ink)}
 .sheet.invite .l{background:linear-gradient(90deg,transparent 70%,var(--ink) 70% calc(70% + 2px),var(--gold) calc(70% + 2px) calc(70% + 44px),var(--ink) calc(70% + 44px) calc(70% + 46px),transparent 0),linear-gradient(180deg,transparent 38%,var(--ink) 38% calc(38% + 2px),var(--gold) calc(38% + 2px) calc(38% + 44px),var(--ink) calc(38% + 44px) calc(38% + 46px),transparent 0),var(--c)}
 
 @media (max-width:760px){

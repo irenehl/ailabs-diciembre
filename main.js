@@ -78,13 +78,13 @@ function buildMonth(){
     if(ev){
       // with a Luma link (and no wishlist) the board goes straight to Luma; otherwise it opens the sheet
       el=document.createElement(direct(ev)?"a":"button");
-      el.className=`ev ${ev.track}`;
+      el.className=`ev ${ev.track}${ev.xmas?" xmas":""}`;
       if(direct(ev)){ el.href=ev.url; el.target="_blank"; el.rel="noopener"; }
       else el.dataset.id=EVENTS.indexOf(ev);
       el.setAttribute("aria-label",`${L(ev.title)}, ${dateLong(d)}. ${direct(ev)?t("goLumaAria"):t("viewDetails")}`);
       const gift=ev.track==="invite", mystery=ev.track==="mystery";
       el.innerHTML=`<span class="legs"></span>${DRIFT}
-        <div class="board">${gift?`<span class="rib v" aria-hidden="true"></span><span class="rib h" aria-hidden="true"></span>${BOW}`:CAP+lightsRow(13)}${mystery?`<span class="qm" aria-hidden="true">?</span>`:""}
+        <div class="board">${gift?`<span class="rib v" aria-hidden="true"></span><span class="rib h" aria-hidden="true"></span>${BOW}`:CAP+lightsRow(13)}${mystery?`<span class="qm" aria-hidden="true">?</span>`:""}${ev.xmas?`<span class="snow" aria-hidden="true"></span><span class="xtree" aria-hidden="true">${pine(190,"#F1EBDD",true)}</span><span class="stamp mono">${t("xmasTag")}</span>`:""}
           <div class="row mono"><span>${dateShort(d)}</span><span>${esc(L(ev.format))}</span></div>
           <div class="big">${p2(d)}</div>
           <h3>${esc(L(ev.title))}</h3>
@@ -100,7 +100,7 @@ function buildMonth(){
     }
     el.dataset.day=d; track.appendChild(el); cols.push(el);
     const tick=document.createElement("button");
-    tick.className=ev?`e ${ev.track}`:""; tick.title=dayMonth(d,false)+(ev?` · ${L(ev.title)}`:""); tick.setAttribute("aria-label",tick.title);
+    tick.className=ev?`e ${ev.track}${ev.xmas?" xmas":""}`:""; tick.title=dayMonth(d,false)+(ev?` · ${L(ev.title)}`:""); tick.setAttribute("aria-label",tick.title);
     tick.onclick=()=>goTo(d); ticks.appendChild(tick);
   }
 }
@@ -179,9 +179,9 @@ document.fonts?.ready.then(()=>layout(true)); layout(true);
 
 /* ===== Event list ===== */
 function renderList(){
-  $("#rows").innerHTML=EVENTS.map((e,i)=>`<${direct(e)?`a href="${e.url}" target="_blank" rel="noopener" aria-label="${esc(L(e.title))}. ${t("goLumaAria")}"`:`button data-id="${i}"`} class="r ${e.track}">
+  $("#rows").innerHTML=EVENTS.map((e,i)=>`<${direct(e)?`a href="${e.url}" target="_blank" rel="noopener" aria-label="${esc(L(e.title))}. ${t("goLumaAria")}"`:`button data-id="${i}"`} class="r ${e.track}${e.xmas?" xmas":""}">
   <span class="d">${p2(e.day)}</span>
-  <span class="t">${esc(L(e.title))}<small>${dow(e.day)}${e.start?` · ${fmt(e.start)}`:""}</small></span>
+  <span class="t">${e.xmas?"🎄 ":""}${esc(L(e.title))}<small>${dow(e.day)}${e.start?` · ${fmt(e.start)}`:""}</small></span>
   <span class="f mono">${esc(L(e.format))}${e.url?` · <b style="color:var(--pine)">${t("openTag")}</b>`:""}</span>
   <span class="h mono">${dow(e.day)} · ${when(e)}</span>
   <span class="ar">${direct(e)?"↗":"→"}</span></${direct(e)?"a":"button"}>`).join("");
@@ -190,7 +190,7 @@ function renderList(){
 /* ===== Event sheet ===== */
 const sheet=$("#sheet"); let cur=null, lastFocus=null;
 function fillSheet(e){
-  sheet.className="sheet "+e.track+(sheet.classList.contains("open")?" open":"");
+  sheet.className="sheet "+e.track+(e.xmas?" xmas":"")+(sheet.classList.contains("open")?" open":"");
   $("#sFmt").textContent=`${L(e.format)} · ${dow(e.day)}`;
   $("#sNum").textContent=p2(e.day);
   $("#sTitle").textContent=L(e.title);
